@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>San Valentín</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff3366 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            text-align: center;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        #boton {
+            background-color: #fff;
+            color: #ff3366;
+            border: none;
+            padding: 30px 60px;
+            font-size: 28px;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            animation: pulso 1.5s infinite;
+        }
+
+        #boton:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+        }
+
+        #boton:active {
+            transform: scale(0.95);
+        }
+
+        @keyframes pulso {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+
+        #mensaje {
+            display: none;
+            animation: aparecer 0.8s ease-out;
+        }
+
+        @keyframes aparecer {
+            from {
+                opacity: 0;
+                transform: scale(0.5);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        h1 {
+            color: white;
+            font-size: 48px;
+            margin-bottom: 30px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            animation: brillo 2s infinite;
+        }
+
+        @keyframes brillo {
+            0%, 100% {
+                text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.3);
+            }
+            50% {
+                text-shadow: 3px 3px 20px rgba(255, 255, 255, 0.8);
+            }
+        }
+
+        .imagen-container {
+            margin-top: 30px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            position: relative;
+        }
+
+        .imagen-container img {
+            width: 100%;
+            height: auto;
+            display: block;
+            opacity: 0;
+            position: absolute;
+            top: 0;
+            left: 0;
+            transition: opacity 1s ease-in-out;
+        }
+
+        .imagen-container img.activa {
+            opacity: 1;
+            position: relative;
+        }
+
+        .corazones {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .corazon {
+            position: absolute;
+            font-size: 30px;
+            animation: caer 6s linear infinite;
+            opacity: 0.7;
+        }
+
+        @keyframes caer {
+            0% {
+                top: -10%;
+                opacity: 0.7;
+            }
+            100% {
+                top: 110%;
+                opacity: 0;
+            }
+        }
+
+        .indicadores {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .indicador {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background-color: rgba(255, 255, 255, 0.5);
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .indicador.activo {
+            background-color: white;
+            transform: scale(1.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="corazones" id="corazones"></div>
+    
+    <div class="container">
+        <div id="inicio">
+            <button id="boton" onclick="mostrarMensaje()">PULSA AQUÍ</button>
+        </div>
+        
+        <div id="mensaje">
+            <h1>¡FELIZ SAN VALENTÍN!</h1>
+            <div class="imagen-container" id="carrusel">
+                <!-- Aquí puedes añadir tus fotos -->
+                <img src="fotos/foto1.jpeg" alt="Foto 1" class="activa">
+                <img src="fotos/foto2.jpeg" alt="Foto 2">
+                <img src="fotos/foto3.jpeg" alt="Foto 3">
+                <img src="fotos/foto4.jpeg" alt="Foto 4">
+            </div>
+            <div class="indicadores" id="indicadores"></div>
+        </div>
+    </div>
+
+    <script>
+        let indiceActual = 0;
+        let intervalo;
+        const imagenes = [];
+
+        function mostrarMensaje() {
+            document.getElementById('inicio').style.display = 'none';
+            document.getElementById('mensaje').style.display = 'block';
+            crearCorazones();
+            iniciarCarrusel();
+        }
+
+        function iniciarCarrusel() {
+            const carrusel = document.getElementById('carrusel');
+            const todasLasImagenes = carrusel.getElementsByTagName('img');
+            
+            // Guardar todas las imágenes
+            for (let img of todasLasImagenes) {
+                imagenes.push(img);
+            }
+
+            // Crear indicadores
+            crearIndicadores();
+
+            // Cambiar foto cada 10 segundos
+            intervalo = setInterval(siguienteFoto, 10000);
+        }
+
+        function siguienteFoto() {
+            // Quitar clase activa de la imagen actual
+            imagenes[indiceActual].classList.remove('activa');
+            
+            // Avanzar al siguiente índice
+            indiceActual = (indiceActual + 1) % imagenes.length;
+            
+            // Añadir clase activa a la nueva imagen
+            imagenes[indiceActual].classList.add('activa');
+            
+            // Actualizar indicadores
+            actualizarIndicadores();
+        }
+
+        function irAFoto(indice) {
+            imagenes[indiceActual].classList.remove('activa');
+            indiceActual = indice;
+            imagenes[indiceActual].classList.add('activa');
+            actualizarIndicadores();
+            
+            // Reiniciar el intervalo
+            clearInterval(intervalo);
+            intervalo = setInterval(siguienteFoto, 10000);
+        }
+
+        function crearIndicadores() {
+            const contenedorIndicadores = document.getElementById('indicadores');
+            imagenes.forEach((img, index) => {
+                const indicador = document.createElement('div');
+                indicador.className = 'indicador' + (index === 0 ? ' activo' : '');
+                indicador.onclick = () => irAFoto(index);
+                contenedorIndicadores.appendChild(indicador);
+            });
+        }
+
+        function actualizarIndicadores() {
+            const indicadores = document.querySelectorAll('.indicador');
+            indicadores.forEach((ind, index) => {
+                if (index === indiceActual) {
+                    ind.classList.add('activo');
+                } else {
+                    ind.classList.remove('activo');
+                }
+            });
+        }
+
+        function crearCorazones() {
+            const contenedor = document.getElementById('corazones');
+            const emojis = ['❤️', '💕', '💖', '💗', '💝', '💞'];
+            
+            for (let i = 0; i < 20; i++) {
+                setTimeout(() => {
+                    const corazon = document.createElement('div');
+                    corazon.className = 'corazon';
+                    corazon.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                    corazon.style.left = Math.random() * 100 + '%';
+                    corazon.style.animationDelay = Math.random() * 2 + 's';
+                    corazon.style.animationDuration = (Math.random() * 3 + 4) + 's';
+                    contenedor.appendChild(corazon);
+                    
+                    setTimeout(() => corazon.remove(), 6000);
+                }, i * 200);
+            }
+        }
+    </script>
+</body>
+</html>
