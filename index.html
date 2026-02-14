@@ -209,11 +209,9 @@
                 imagenes.push(img);
             }
 
-            // Crear indicadores
-            crearIndicadores();
 
             // Cambiar foto cada 10 segundos
-            intervalo = setInterval(siguienteFoto, 10000);
+            intervalo = setInterval(siguienteFoto, 3500);
         }
 
         function siguienteFoto() {
@@ -227,40 +225,21 @@
             imagenes[indiceActual].classList.add('activa');
             
             // Actualizar indicadores
-            actualizarIndicadores();
+            
         }
 
         function irAFoto(indice) {
             imagenes[indiceActual].classList.remove('activa');
             indiceActual = indice;
             imagenes[indiceActual].classList.add('activa');
-            actualizarIndicadores();
+    
             
             // Reiniciar el intervalo
             clearInterval(intervalo);
-            intervalo = setInterval(siguienteFoto, 10000);
+            intervalo = setInterval(siguienteFoto, 3500);
         }
 
-        function crearIndicadores() {
-            const contenedorIndicadores = document.getElementById('indicadores');
-            imagenes.forEach((img, index) => {
-                const indicador = document.createElement('div');
-                indicador.className = 'indicador' + (index === 0 ? ' activo' : '');
-                indicador.onclick = () => irAFoto(index);
-                contenedorIndicadores.appendChild(indicador);
-            });
-        }
-
-        function actualizarIndicadores() {
-            const indicadores = document.querySelectorAll('.indicador');
-            indicadores.forEach((ind, index) => {
-                if (index === indiceActual) {
-                    ind.classList.add('activo');
-                } else {
-                    ind.classList.remove('activo');
-                }
-            });
-        }
+        
 
         function crearCorazones() {
             const contenedor = document.getElementById('corazones');
@@ -276,7 +255,7 @@
                     corazon.style.animationDuration = (Math.random() * 3 + 4) + 's';
                     contenedor.appendChild(corazon);
                     
-                    setTimeout(() => corazon.remove(), 6000);
+                    setTimeout(() => corazon.remove(), 12000);
                 }, i * 200);
             }
         }
